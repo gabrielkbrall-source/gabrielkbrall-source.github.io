@@ -215,7 +215,9 @@ body.tlon #cu,body.tlon #br{color-scheme:dark;--acc:#8c8cff;--ink:#ecece9;--bg:#
 <script>
 /* y = id do vídeo no YouTube; v = arquivo mp4 (usado só se y estiver vazio) */
 window.INTRO=(()=>{
-  const SRC={y:'',v:'reel.mp4'},el=document.getElementById('intro'),q=s=>el.querySelector(s),box=q('.iv'),bar=q('.ip'),snd=q('.is'),pp=q('.pp'),YO='https://www.youtube-nocookie.com';
+  /* tela grande: 1080; celular, tela pequena, internet lenta ou economia de dados: 720 */
+  const net=navigator.connection||{},HD=!matchMedia('(pointer:coarse)').matches&&innerWidth*(window.devicePixelRatio||1)>1400&&!net.saveData&&!/2g|3g/.test(net.effectiveType||'');
+  const SRC={y:'',v:HD?'reel1080.mp4':'reel.mp4'},el=document.getElementById('intro'),q=s=>el.querySelector(s),box=q('.iv'),bar=q('.ip'),snd=q('.is'),pp=q('.pp'),YO='https://www.youtube-nocookie.com';
   const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,T=(p,e)=>document.documentElement.lang==='en'?e:p;
   let m=null,yt=false,muted=true,st=-1,tm=0,hs=0,seen=false,from=null;const api={on:false,warm:0};
   try{seen=localStorage.getItem('kb-reel')==='1'}catch(e){}
@@ -236,7 +238,7 @@ window.INTRO=(()=>{
       m.src=`${YO}/embed/${SRC.y}?autoplay=${auto?1:0}&mute=${muted?1:0}&controls=0&rel=0&playsinline=1&enablejsapi=1&disablekb=1&iv_load_policy=3&origin=${encodeURIComponent(location.origin)}`;
       m.onload=()=>{const w=m;clearInterval(hs);hs=setInterval(()=>{if(m!==w||st>=0)return clearInterval(hs);w.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}',YO)},250)}}
     else{m=document.createElement('video');m.muted=muted;m.playsInline=true;m.setAttribute('playsinline','');m.preload='auto';m.src=SRC.v;
-      m.onplaying=playing;m.onended=close;m.onerror=close;m.ontimeupdate=()=>m&&prog(m.currentTime,m.duration)}
+      m.onplaying=playing;m.onended=close;m.onerror=()=>{if(m&&SRC.v!=='reel.mp4'){SRC.v='reel.mp4';m.src=SRC.v;play()}else close()};m.ontimeupdate=()=>m&&prog(m.currentTime,m.duration)}
     box.appendChild(m);if(!auto)stuck();else{if(!yt)play();tm=setTimeout(stuck,7000)}
     lab();el.focus({preventScroll:true})}
   addEventListener('message',e=>{if(!yt||!m||e.origin!==YO||e.source!==m.contentWindow)return;let d;try{d=JSON.parse(e.data)}catch(x){return}
