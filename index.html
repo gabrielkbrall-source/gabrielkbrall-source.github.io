@@ -220,7 +220,6 @@ window.INTRO=(()=>{
   const SRC={y:'',v:HD?'reel1080.mp4':'reel.mp4'},el=document.getElementById('intro'),q=s=>el.querySelector(s),box=q('.iv'),bar=q('.ip'),snd=q('.is'),pp=q('.pp'),YO='https://www.youtube-nocookie.com';
   const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,T=(p,e)=>document.documentElement.lang==='en'?e:p;
   let m=null,yt=false,muted=true,st=-1,tm=0,hs=0,seen=false,from=null;const api={on:false,warm:0};
-  try{seen=localStorage.getItem('kb-reel')==='1'}catch(e){}
   const say=(f,...a)=>m&&m.contentWindow&&m.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a}),YO);
   const lab=()=>{snd.textContent=muted?T('Ativar som','Turn sound on'):T('Tirar som','Mute');snd.classList.toggle('on',!muted)};
   const playing=()=>{pp.hidden=true;q('.il').hidden=true;clearTimeout(tm)};
@@ -247,7 +246,7 @@ window.INTRO=(()=>{
     if(typeof i.duration==='number')api.d=i.duration;if(typeof i.currentTime==='number')prog(i.currentTime,api.d)});
   /* enquanto o reel está aberto, o resto do site não recebe foco */
   function shut(v){[...document.body.children].forEach(c=>{if(c!==el&&c.tagName!=='SCRIPT')c.inert=v})}
-  function close(){if(!api.on)return;api.on=false;clearTimeout(tm);clearInterval(hs);try{localStorage.setItem('kb-reel','1')}catch(e){}
+  function close(){if(!api.on)return;api.on=false;clearTimeout(tm);clearInterval(hs);
     if(!yt&&m){m.onended=m.onerror=null;m.pause()}else say('pauseVideo');
     shut(false);el.classList.add('off');window.SFX&&(SFX.hold(false),SFX.unlock());
     setTimeout(()=>{if(api.on)return;m&&m.remove();m=null;el.hidden=true;el.className='';from&&from.focus&&from.focus()},RM?320:640)}
@@ -256,7 +255,7 @@ window.INTRO=(()=>{
   addEventListener('keydown',e=>{if(!api.on)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close()}});
   document.addEventListener('DOMContentLoaded',()=>api.on&&shut(true));
   if((SRC.y||SRC.v)&&!seen&&!/[?&]jogar\b/.test(location.search))open();else el.hidden=true;
-  api.open=()=>open(true);api.close=close;return api})();
+  api.open=()=>open(true);api.close=close;api.src=SRC.v;return api})();
 </script>
 <svg id="bgl" aria-hidden="true"></svg>
 <canvas id="cv" aria-label="Globo com trabalhos. Arraste para girar e clique num trabalho para abrir." data-en-aria="Globe of works. Drag to spin and click a work to open it."></canvas>
@@ -530,7 +529,9 @@ const W=[
  {n:'Fala IA',k:L('Série no Instagram','Instagram series'),h:320,it:FALA.map((d,i)=>['Fala IA · '+L('Ep. ','Ep. ')+pad(i+1),L('Criação, apresentação e edição','Creation, hosting & editing'),{d,img:'th_fl_'+pad(i+1)+'.jpg'},
    'Série que gravei para o meu Instagram, falando direto para a câmera sobre IA generativa no audiovisual. Episódio '+(i+1)+' de 5.','A series I shot for my Instagram, talking straight to camera about generative AI in film and TV. Episode '+(i+1)+' of 5.'])},
  {n:L('Jogos','Games'),k:L('Criação com IA','AI creation'),h:150,it:[
-  ['Human Skate',L('Jogo criado com IA em 6 dias','Game built with AI in 6 days'),{g:'https://human-skate-kbrall.netlify.app/',img:'th_skate.jpg'},'Jogo de skate completo criado em 6 dias com vibe coding e IA (Claude e Higgsfield). Jogue aqui mesmo: setas para andar, espaço para o ollie, J, K e L para as manobras.','A full skateboarding game built in 6 days with vibe coding and AI (Claude and Higgsfield). Play it right here: arrows to move, space to ollie, J, K and L for tricks.']]}
+  ['Human Skate',L('Jogo criado com IA em 6 dias','Game built with AI in 6 days'),{g:'https://human-skate-kbrall.netlify.app/',img:'th_skate.jpg'},'Jogo de skate completo criado em 6 dias com vibe coding e IA (Claude e Higgsfield). Jogue aqui mesmo: setas para andar, espaço para o ollie, J, K e L para as manobras.','A full skateboarding game built in 6 days with vibe coding and AI (Claude and Higgsfield). Play it right here: arrows to move, space to ollie, J, K and L for tricks.']]},
+ {n:'Demo Reel',k:L('Edição, finalização e IA','Editing, finishing & AI'),h:248,it:[
+  ['Demo Reel · Kbrall',L('Edição, finalização e IA','Editing, finishing & AI'),{v:INTRO.src,img:'th_reel.jpg',s:105},'Um resumo do meu trabalho em 1min45: realities, streaming, documentários, animação e VFX com IA.','My work in 1:45: reality shows, streaming, documentaries, animation and AI VFX.']]}
 ];
 const P=[];
 W.forEach((w,wi)=>{w.c='M.'+pad(wi+1);w.p0=P.length;
